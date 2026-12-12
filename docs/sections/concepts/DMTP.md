@@ -138,7 +138,15 @@ python -m sglang.launch_server \
   --port 30000
 ```
 
-When enabled, `/server_info` advertises `spec_capture_mtp_hidden: true`.
+When enabled, `/server_info` advertises `spec_capture_mtp_hidden: true` and
+`spec_capture_mtp_hidden_alignment: anchor_post_norm_v1`.
+
+Ascend SGLang builds without `--enable-return-mtp-hidden-states` can instead set
+`SPECFORGE_MTP_MODEL_PATH` to load SpecForge's frozen native-MTP provider on the
+writer rank. Native output takes priority; the fallback is text-only and
+requires an unchunked prefill. See the
+[online Ascend NPU guide](../advanced_features/dmtp.md) for the complete capture
+server and online trainer setup.
 
 ### Draft block layout & conditioning settings
 

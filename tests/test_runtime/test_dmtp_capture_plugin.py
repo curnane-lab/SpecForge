@@ -109,6 +109,35 @@ class DMTPCapturePluginTest(unittest.TestCase):
         samples, _ = runtime.sink.submissions[0]
         self.assertIsNone(samples[0][3])
 
+    def test_frozen_provider_supplies_missing_native_mtp(self):
+        runtime = _runtime()
+        runtime.mtp_capture = lambda ids, hidden: hidden + ids[:, None]
+        spec = _spec("dmtp")
+        spec["features"]["mtp_hidden"] = "mtp_hidden_states"
+        batch = SimpleNamespace(reqs=[_req("dmtp", 3, spec)])
+        logits = _logits_output(3)
+        expected = logits.last_hidden_states + torch.arange(3)[:, None]
+        output = runtime.observer.after_forward(
+            batch, _forward_batch([3]), logits, can_run_graph=False
+        )
+        output.copy_to_host(_host_copy).consume(batch, [])
+        samples, _ = runtime.sink.submissions[0]
+        torch.testing.assert_close(samples[0][3], expected)
+
+    def test_native_mtp_takes_priority_over_frozen_provider(self):
+        runtime = _runtime()
+        runtime.mtp_capture = lambda *_: self.fail("frozen provider must not run")
+        spec = _spec("dmtp")
+        spec["features"]["mtp_hidden"] = "mtp_hidden_states"
+        batch = SimpleNamespace(reqs=[_req("dmtp", 3, spec)])
+        logits = _logits_output(3)
+        logits.mtp_hidden_states = logits.last_hidden_states + 50
+        expected = logits.mtp_hidden_states.clone()
+        output = runtime.observer.after_forward(
+            batch, _forward_batch([3]), logits, can_run_graph=False
+        )
+        torch.testing.assert_close(output.mtp_hidden, expected)
+
     def test_missing_mtp_hidden_reports_actionable_error(self):
         runtime = _runtime()
         spec = _spec("dmtp")

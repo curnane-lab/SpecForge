@@ -76,6 +76,9 @@ def _capture_internal_state(result, scheduler, *args, **kwargs):
             )
         if runtime.mtp_hidden_enabled:
             result.internal_state["spec_capture_mtp_hidden"] = True
+            result.internal_state["spec_capture_mtp_hidden_alignment"] = (
+                "anchor_post_norm_v1"
+            )
         if runtime.is_writer:
             control = runtime.sink.control_endpoint()
             if control is not None:
