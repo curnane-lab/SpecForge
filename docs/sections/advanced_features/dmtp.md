@@ -120,3 +120,21 @@ with a server that supports native MTP output, or the commands above with the
 frozen provider. A short smoke establishes feature alignment and optimizer
 execution only; convergence, numerical parity with a GPU run, and training
 throughput require separate measurements.
+
+### Ascend online smoke, 2026-12-12
+
+A real-weight run on 910B3 used `/weight/Qwen/Qwen3.5-4B`, one capture rank,
+one FSDP trainer rank, BF16 GDN state, host publication + forced TCP, pageable
+receive, and SDPA. Four 256-token prompts completed with `prompts_failed=0`.
+The online run completed two optimizer steps and wrote complete step-1 and
+step-2 checkpoints. Loss moved from 12.427736 to 12.201630, representative
+backbone tensors stayed finite, and `mtp_fusion.up.weight` changed between the
+checkpoints. `/server_info` reported `spec_capture_mtp_hidden: true` with
+`anchor_post_norm_v1`; the capture server and Mooncake master both exited with
+status 0.
+
+The targeted provider/plugin/NPU suite passed 15 tests. The existing capture
+suite passed 55 tests with seven CUDA-only skips. This establishes the online
+capture, transport, and optimizer path only. It does not establish convergence,
+GPU numerical parity, training throughput, a 27B run, or multi-rank HCCL
+validation.
