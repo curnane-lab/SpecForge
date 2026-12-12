@@ -56,6 +56,7 @@ SGLANG_PLUGINS=specforge_spec_capture \
 SGLANG_SPEC_CAPTURE_GPU_PUT=0 \
 python -m sglang.launch_server \
   --model-path "$MODEL" --device npu --dtype bfloat16 --tp-size 2 \
+  --mamba-ssm-dtype bfloat16 \
   --attention-backend ascend --skip-tokenizer-init \
   --mem-fraction-static 0.8 \
   --speculative-algorithm DFLASH \
@@ -65,6 +66,11 @@ python -m sglang.launch_server \
   --disable-radix-cache --disable-cuda-graph --chunked-prefill-size -1 \
   --host 127.0.0.1 --port 30000
 ```
+
+On 910B3, `--mamba-ssm-dtype bfloat16` avoids GDN kernels that reject FP32
+initial state. Validate teacher-feature and serving-token parity when changing
+this cache dtype. Remove it only on a stack that supports the model's configured
+FP32 state.
 
 `DFLASH` selects the auxiliary-feature convention; it does not enable an MTP
 rollout. `/server_info` advertises `spec_capture_mtp_hidden: true` and
