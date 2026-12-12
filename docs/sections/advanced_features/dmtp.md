@@ -39,6 +39,7 @@ export MOONCAKE_MASTER_SERVER_ADDR=127.0.0.1:35551
 export MOONCAKE_METADATA_SERVER=http://127.0.0.1:35880/metadata
 export MOONCAKE_LOCAL_HOSTNAME=127.0.0.1
 export MOONCAKE_PROTOCOL=tcp
+export MC_FORCE_TCP=1
 
 mooncake_master --enable_http_metadata_server=true \
   --rpc_port=35551 --http_metadata_server_port=35880 \
@@ -86,6 +87,11 @@ PYTORCH_NPU_ALLOC_CONF=expandable_segments:True \
 specforge train \
   -c examples/configs/online/disaggregated/external/qwen3.6-27b-dmtp-npu.yaml
 ```
+
+`MC_FORCE_TCP=1` prevents the Ascend Mooncake wheel from initializing its
+Ascend transport on the supported host-publication + TCP route. The recipe uses
+pageable host receive buffers and moves floating-point features to the trainer
+NPU explicitly; it does not rely on the pinned-buffer registration path.
 
 The recipe keeps control and consumer state under `/tmp` because obsfs does not
 support the hard links used for producer claims. Checkpoints remain under the

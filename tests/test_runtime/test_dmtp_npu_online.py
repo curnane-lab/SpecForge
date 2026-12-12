@@ -37,6 +37,9 @@ class DMTPNPUOnlineTest(unittest.TestCase):
         self.assertFalse(payload["training"]["loss"]["fused"])
         self.assertEqual(payload["deployment"]["trainer"]["nproc_per_node"], 2)
         self.assertEqual(
+            payload["deployment"]["disaggregated"]["receive_buffers"], "pageable"
+        )
+        self.assertEqual(
             payload["deployment"]["disaggregated"]["server_capture"], "plugin"
         )
         for key in ("control_dir", "consumer_state_dir"):

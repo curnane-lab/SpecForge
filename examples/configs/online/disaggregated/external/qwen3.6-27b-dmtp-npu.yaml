@@ -47,6 +47,7 @@ deployment:
     control_dir: /tmp/specforge-dmtp/qwen3.6-27b-dmtp-npu-online/control
     consumer_state_dir: /tmp/specforge-dmtp/qwen3.6-27b-dmtp-npu-online/consumer-state
     backend: mooncake
+    receive_buffers: pageable
     server_capture: plugin
     server_urls:
       - http://127.0.0.1:30000
