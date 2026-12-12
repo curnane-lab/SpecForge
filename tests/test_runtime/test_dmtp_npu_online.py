@@ -39,6 +39,11 @@ class DMTPNPUOnlineTest(unittest.TestCase):
         self.assertEqual(
             payload["deployment"]["disaggregated"]["server_capture"], "plugin"
         )
+        for key in ("control_dir", "consumer_state_dir"):
+            self.assertTrue(
+                payload["deployment"]["disaggregated"][key].startswith("/tmp/"),
+                f"{key} must support hard-link based claim files on obsfs",
+            )
 
     @unittest.skipUnless(npu_available(), "requires an Ascend NPU")
     def test_frozen_mtp_capture_prefix_equivalence(self):

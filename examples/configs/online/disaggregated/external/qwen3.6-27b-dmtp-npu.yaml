@@ -43,8 +43,9 @@ deployment:
     nnodes: 1
     nproc_per_node: 2
   disaggregated:
-    control_dir: outputs/qwen3.6-27b-dmtp-npu-online/control
-    consumer_state_dir: outputs/qwen3.6-27b-dmtp-npu-online/consumer-state
+    # obsfs does not support hard links; keep claim/control state on local POSIX storage.
+    control_dir: /tmp/specforge-dmtp/qwen3.6-27b-dmtp-npu-online/control
+    consumer_state_dir: /tmp/specforge-dmtp/qwen3.6-27b-dmtp-npu-online/consumer-state
     backend: mooncake
     server_capture: plugin
     server_urls:

@@ -87,6 +87,11 @@ specforge train \
   -c examples/configs/online/disaggregated/external/qwen3.6-27b-dmtp-npu.yaml
 ```
 
+The recipe keeps control and consumer state under `/tmp` because obsfs does not
+support the hard links used for producer claims. Checkpoints remain under the
+configured `output_dir`. Keep those two state directories on local POSIX storage
+when moving the run to another host.
+
 Update the dataset path before a real run. The recipe keeps SDPA, FSDP1,
 eager loss, native RMSNorm/SwiGLU, and grouped-convolution fallback on NPU.
 `loss.fused: false` is intentional: the default fused CE/L1 token kernel is
